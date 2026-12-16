@@ -1,0 +1,7 @@
+{
+  "fuente": "Qiskit Aer + modelo de ruido FakeBrisbane",
+  "job_id": "72f82d48-0606-491a-9a51-bee251f5933e",
+  "qubits": 8,
+  "shots": 5000,
+  "seed_simulator": 2026
+}

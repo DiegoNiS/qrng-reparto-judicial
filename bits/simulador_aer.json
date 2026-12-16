@@ -1,0 +1,7 @@
+{
+  "fuente": "Qiskit Aer (ideal)",
+  "job_id": "d80299a8-b56b-4e98-b7aa-c55fb935a934",
+  "qubits": 8,
+  "shots": 5000,
+  "seed_simulator": 2026
+}

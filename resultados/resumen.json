@@ -1,0 +1,104 @@
+{
+  "simulador_aer": {
+    "nombre": "Simulador Aer (ideal)",
+    "job_id": "d80299a8-b56b-4e98-b7aa-c55fb935a934",
+    "brutos": 40000,
+    "limpios": 10008,
+    "perdidos_pct": 74.98,
+    "unos_brutos_pct": 49.769999999999996,
+    "unos_limpios_pct": 50.0,
+    "p_freq": 1.0,
+    "p_blq": 0.3306921372472387,
+    "n_bloques": 78,
+    "p_run": 0.9362626914774448,
+    "prereq_rachas": true,
+    "crudo": {
+      "unos": 0.4977,
+      "p_freq": 0.35757275922874343,
+      "p_blq": 0.8551874372053749,
+      "p_run": 0.6130120113095472
+    },
+    "conteo": {
+      "J1": 85,
+      "J2": 86,
+      "J3": 125,
+      "J4": 98,
+      "J5": 106
+    },
+    "chi2": 10.86,
+    "p_chi2": 0.02818330601116023,
+    "bits_limpios_consumidos": 2310,
+    "verificados_100": 100,
+    "trampas_detectadas_100": 100
+  },
+  "simulador_ruido": {
+    "nombre": "Simulador con ruido",
+    "job_id": "72f82d48-0606-491a-9a51-bee251f5933e",
+    "brutos": 40000,
+    "limpios": 9914,
+    "perdidos_pct": 75.215,
+    "unos_brutos_pct": 49.915,
+    "unos_limpios_pct": 49.495662699213234,
+    "p_freq": 0.31522057293988703,
+    "p_blq": 0.6699909574815834,
+    "n_bloques": 77,
+    "p_run": 0.9120920073554524,
+    "prereq_rachas": true,
+    "crudo": {
+      "unos": 0.49915,
+      "p_freq": 0.7338565279279439,
+      "p_blq": 0.6252154321875307,
+      "p_run": 0.11423824820206531
+    },
+    "conteo": {
+      "J1": 85,
+      "J2": 101,
+      "J3": 106,
+      "J4": 108,
+      "J5": 100
+    },
+    "chi2": 3.26,
+    "p_chi2": 0.5152947799537717,
+    "bits_limpios_consumidos": 2451,
+    "verificados_100": 100,
+    "trampas_detectadas_100": 100
+  },
+  "prng_python": {
+    "nombre": "PRNG Python",
+    "job_id": "-",
+    "brutos": 40000,
+    "limpios": 10094,
+    "perdidos_pct": 74.76499999999999,
+    "unos_brutos_pct": 49.35,
+    "unos_limpios_pct": 49.6136318605112,
+    "p_freq": 0.43753666532477975,
+    "p_blq": 0.017021378487643516,
+    "n_bloques": 78,
+    "p_run": 0.2886374489911656,
+    "prereq_rachas": true,
+    "crudo": {
+      "unos": 0.4935,
+      "p_freq": 0.009322376047437504,
+      "p_blq": 0.003495220151591229,
+      "p_run": 0.7085061091863306
+    },
+    "conteo": {
+      "J1": 94,
+      "J2": 109,
+      "J3": 100,
+      "J4": 99,
+      "J5": 98
+    },
+    "chi2": 1.22,
+    "p_chi2": 0.8747948992099447,
+    "bits_limpios_consumidos": 2334,
+    "verificados_100": 100,
+    "trampas_detectadas_100": 100
+  },
+  "trampa_ejemplo": {
+    "datos_sellados": "EXP-0001|civil|J1,J2,J3,J4,J5|2026-11-02 08:15",
+    "hash_sellado": "6fcfc79ed6fe8f39e051f6dcb38d71b44ff19ec546a8511aa9277df6c4d8766f",
+    "datos_trampa": "EXP-0001|civil|J1|2026-11-02 08:15",
+    "hash_trampa": "583e65bebcdbc22158de65efee8819d653998e311b52102d119d77010329c66e"
+  }
+}
