@@ -23,6 +23,9 @@ service = QiskitRuntimeService()
 backend = service.least_busy(operational=True, simulator=False)
 print("Backend:", backend.name)
 isa = transpile(qc, backend, optimization_level=1)
+# qubits fisicos del procesador que se usaron (qubit logico i -> fisico qubits_fisicos[i])
+qubits_fisicos = list(isa.layout.final_index_layout()) if isa.layout else list(range(N_QUBITS))
+print("Qubits fisicos:", qubits_fisicos)
 job = SamplerV2(mode=backend).run([isa], shots=SHOTS)
 print("Job ID:", job.job_id(), "- esperando en la cola de IBM...")
 memoria = job.result()[0].data.c.get_bitstrings()   # una cadena de 8 bits por shot
@@ -31,6 +34,7 @@ bits = [int(b) for s in memoria for b in s]
 with open("bits/hardware_ibm.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["bit"]); w.writerows([[b] for b in bits])
 json.dump({"fuente": f"Hardware IBM ({backend.name})", "job_id": job.job_id(),
-           "backend": backend.name, "qubits": N_QUBITS, "shots": SHOTS},
+           "backend": backend.name, "qubits": N_QUBITS, "shots": SHOTS,
+           "qubits_fisicos": qubits_fisicos},
           open("bits/hardware_ibm.json", "w"), indent=2)
 print(f"Listo: {len(bits)} bits guardados en bits/hardware_ibm.csv")

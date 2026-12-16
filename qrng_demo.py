@@ -75,13 +75,31 @@ def generar():
 
 
 # ---------------------------------------------------------- post-procesamiento
-def von_neumann(bits):
+def von_neumann(bits, n_qubits=N_QUBITS):
+    """Extractor de von Neumann por qubit.
+
+    Los bits brutos vienen agrupados por shot: cada shot tiene n_qubits bits.
+    Von Neumann solo elimina el sesgo si los dos bits del par tienen la misma
+    probabilidad de valer 1, por eso cada par se forma con el MISMO qubit en dos
+    shots consecutivos (t, t+1), nunca con dos qubits distintos.
+    Salida en orden temporal: par de shots (0,1) qubit 0..n-1, luego (2,3), etc.
+    01 -> 0, 10 -> 1, 00 y 11 se descartan.
+    """
+    shots = [bits[i:i + n_qubits] for i in range(0, len(bits) - n_qubits + 1, n_qubits)]
     out = []
-    for i in range(0, len(bits) - 1, 2):
-        a, b = bits[i], bits[i + 1]
-        if a != b:
-            out.append(a)          # 01 -> 0, 10 -> 1
+    for t in range(0, len(shots) - 1, 2):
+        for j in range(n_qubits):
+            a, b = shots[t][j], shots[t + 1][j]
+            if a != b:
+                out.append(a)
     return out
+
+
+def sesgo_por_qubit(bits, n_qubits=N_QUBITS):
+    """Porcentaje de unos de cada qubit en los bits brutos.
+    En cada shot el bit de la izquierda es el qubit n-1 y el de la derecha el qubit 0."""
+    shots = [bits[i:i + n_qubits] for i in range(0, len(bits) - n_qubits + 1, n_qubits)]
+    return {f"q{n_qubits - 1 - j}": 100 * sum(s[j] for s in shots) / len(shots) for j in range(n_qubits)}
 
 
 # ------------------------------------------------------- NIST SP 800-22 (3)
@@ -113,10 +131,12 @@ def sello(exp, materia, lista, fecha):
 
 
 def elegir(bits, pos, n_juz):
-    """Muestreo por rechazo con 3 bits. Devuelve (indice, bits_usados, nueva_pos)."""
+    """Muestreo por rechazo con m bits, m = menor entero con 2**m >= n_juz
+    (con 5 juzgados, m = 3). Devuelve (indice, bits_usados, nueva_pos)."""
+    m = max(1, math.ceil(math.log2(n_juz)))
     usados = ""
-    while pos + 3 <= len(bits):
-        trio = "".join(str(b) for b in bits[pos:pos + 3]); pos += 3; usados += trio
+    while pos + m <= len(bits):
+        trio = "".join(str(b) for b in bits[pos:pos + m]); pos += m; usados += trio
         v = int(trio, 2)
         if v < n_juz:
             return v, usados, pos
@@ -130,24 +150,59 @@ def expedientes():
     return [(f"EXP-{i+1:04d}", "civil", f.strftime("%Y-%m-%d %H:%M")) for i, f in enumerate(fechas)]
 
 
-def repartir(limpios, fuente, job_id):
+def repartir(limpios, fuente, job_id, lista_activa=None):
+    """Reparte los expedientes. Cada fila guarda la posicion de los bits usados
+    (pos_inicio, pos_fin) dentro de la secuencia de bits limpios publicada."""
     registro, pos = [], 0
     for exp, mat, fecha in expedientes():
-        h = sello(exp, mat, JUZGADOS, fecha)          # paso 2: sello previo
-        idx, usados, pos = elegir(limpios, pos, len(JUZGADOS))
+        lista = lista_activa or JUZGADOS
+        h = sello(exp, mat, lista, fecha)              # paso 2: sello previo
+        inicio = pos
+        idx, usados, pos = elegir(limpios, pos, len(lista))
         registro.append({"expediente": exp, "materia": mat, "fecha_hora": fecha,
-                         "lista_sellada": ",".join(JUZGADOS), "hash_previo": h,
-                         "job_id": job_id, "bits_usados": usados,
-                         "juzgado": JUZGADOS[idx], "fuente": fuente})
+                         "lista_sellada": ",".join(lista), "hash_previo": h,
+                         "job_id": job_id, "pos_inicio": inicio, "pos_fin": pos,
+                         "bits_usados": usados, "juzgado": lista[idx], "fuente": fuente})
     return registro, pos
 
 
-def verificar(fila):
+def verificar(fila, limpios, pos_esperada=None, lista_oficial=JUZGADOS):
+    """Verificacion completa de un sorteo por un tercero. Devuelve (ok, motivo).
+
+    1. La lista sellada es la lista oficial de juzgados activos.
+    2. El hash se recalcula y coincide.
+    3. Los bits usados son exactamente los de la secuencia publicada en
+       [pos_inicio, pos_fin), y empiezan donde termino el sorteo anterior.
+    4. Cada trio descartado valia >= numero de juzgados (descarte legitimo).
+    5. El ultimo trio elige el juzgado registrado.
+    """
     lista = fila["lista_sellada"].split(",")
-    ok_hash = sello(fila["expediente"], fila["materia"], lista, fila["fecha_hora"]) == fila["hash_previo"]
-    ultimo = fila["bits_usados"].split("-")[-1]
-    ok_juz = lista[int(ultimo, 2)] == fila["juzgado"]
-    return ok_hash and ok_juz
+    if lista != list(lista_oficial):
+        return False, "lista distinta a la oficial"
+    if sello(fila["expediente"], fila["materia"], lista, fila["fecha_hora"]) != fila["hash_previo"]:
+        return False, "hash no coincide"
+    ini, fin = int(fila["pos_inicio"]), int(fila["pos_fin"])
+    if pos_esperada is not None and ini != pos_esperada:
+        return False, "bits no consecutivos"
+    trios = fila["bits_usados"].split("-")
+    if "".join(trios) != "".join(str(b) for b in limpios[ini:fin]):
+        return False, "bits no coinciden con la secuencia publicada"
+    if any(int(t, 2) < len(lista) for t in trios[:-1]):
+        return False, "descarte ilegitimo"
+    v = int(trios[-1], 2)
+    if v >= len(lista) or lista[v] != fila["juzgado"]:
+        return False, "juzgado no corresponde a los bits"
+    return True, "ok"
+
+
+def verificar_registro(registro, limpios, n=None):
+    """Verifica los n primeros sorteos en cadena. Devuelve cuantos pasan."""
+    ok, pos = 0, 0
+    for fila in registro[:n]:
+        bien, _ = verificar(fila, limpios, pos)
+        ok += bien
+        pos = int(fila["pos_fin"])
+    return ok
 
 
 # ------------------------------------------------------------ analisis
@@ -173,24 +228,39 @@ def analizar():
         registro, consumidos = repartir(limpios, nombre, meta.get("job_id", "-"))
         conteo = [sum(r["juzgado"] == j for r in registro) for j in JUZGADOS]
         x2, p_x2 = chisquare(conteo)
-        # CA6: verificar 100 sorteos y simular la trampa
-        muestra = registro[:100]
-        verificados = sum(verificar(f) for f in muestra)
-        detectadas = 0
-        for f in muestra:
-            h_trampa = sello(f["expediente"], f["materia"], ["J1"], f["fecha_hora"])
-            detectadas += h_trampa != f["hash_previo"]
+        # CA6: verificar 100 sorteos en cadena y simular dos trampas
+        verificados = verificar_registro(registro, limpios, 100)
+        # Trampa A (casos reales): apagar J2..J5 para que solo quede J1.
+        # El hash se calcula "honestamente" con la lista alterada; lo que la delata
+        # es que la lista sellada no es la lista oficial de juzgados activos.
+        trampa_a, _ = repartir(limpios, nombre, meta.get("job_id", "-"), lista_activa=["J1"])
+        detect_a = sum(not verificar(f, limpios)[0] for f in trampa_a[:100])
+        # Trampa B: "volver a sortear" descartando un trio valido hasta obtener otro juzgado.
+        detect_b = 0
+        for f in registro[:100]:
+            g = dict(f)
+            trios = g["bits_usados"].split("-")
+            ini = int(g["pos_inicio"]); pos = int(g["pos_fin"])
+            if pos + 3 > len(limpios):
+                continue
+            nuevo = "".join(str(b) for b in limpios[pos:pos + 3])
+            g["bits_usados"] = "-".join(trios + [nuevo]); g["pos_fin"] = pos + 3
+            g["juzgado"] = JUZGADOS[int(nuevo, 2)] if int(nuevo, 2) < len(JUZGADOS) else g["juzgado"]
+            detect_b += not verificar(g, limpios, ini)[0]
         resumen[clave] = {
             "nombre": nombre, "job_id": meta.get("job_id", "-"),
             "brutos": len(bits), "limpios": len(limpios),
             "perdidos_pct": 100 * (1 - len(limpios) / len(bits)),
             "unos_brutos_pct": 100 * crudo["unos"],
+            "unos_por_qubit_pct": sesgo_por_qubit(bits),
             "unos_limpios_pct": 100 * sum(limpios) / len(limpios),
             "p_freq": p_freq, "p_blq": p_blq, "n_bloques": n_blq,
             "p_run": p_run, "prereq_rachas": prereq, "crudo": crudo,
             "conteo": dict(zip(JUZGADOS, conteo)), "chi2": x2, "p_chi2": p_x2,
             "bits_limpios_consumidos": consumidos,
-            "verificados_100": verificados, "trampas_detectadas_100": detectadas,
+            "verificados_100": verificados,
+            "trampa_apagar_juzgados_detectadas_100": detect_a,
+            "trampa_resorteo_detectadas_100": detect_b,
         }
         with open(os.path.join(OUT, f"registro_{clave}.csv"), "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(registro[0].keys()))

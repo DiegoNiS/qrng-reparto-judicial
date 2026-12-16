@@ -3,14 +3,24 @@
     "nombre": "Simulador Aer (ideal)",
     "job_id": "d80299a8-b56b-4e98-b7aa-c55fb935a934",
     "brutos": 40000,
-    "limpios": 10008,
-    "perdidos_pct": 74.98,
+    "limpios": 10026,
+    "perdidos_pct": 74.935,
     "unos_brutos_pct": 49.769999999999996,
-    "unos_limpios_pct": 50.0,
-    "p_freq": 1.0,
-    "p_blq": 0.3306921372472387,
+    "unos_por_qubit_pct": {
+      "q7": 49.32,
+      "q6": 50.28,
+      "q5": 49.1,
+      "q4": 49.58,
+      "q3": 50.22,
+      "q2": 50.06,
+      "q1": 50.44,
+      "q0": 49.16
+    },
+    "unos_limpios_pct": 50.11968880909635,
+    "p_freq": 0.810571667756775,
+    "p_blq": 0.27037172687152194,
     "n_bloques": 78,
-    "p_run": 0.9362626914774448,
+    "p_run": 0.07231957272741078,
     "prereq_rachas": true,
     "crudo": {
       "unos": 0.4977,
@@ -19,30 +29,41 @@
       "p_run": 0.6130120113095472
     },
     "conteo": {
-      "J1": 85,
-      "J2": 86,
-      "J3": 125,
+      "J1": 102,
+      "J2": 94,
+      "J3": 97,
       "J4": 98,
-      "J5": 106
+      "J5": 109
     },
-    "chi2": 10.86,
-    "p_chi2": 0.02818330601116023,
-    "bits_limpios_consumidos": 2310,
+    "chi2": 1.34,
+    "p_chi2": 0.854553324903526,
+    "bits_limpios_consumidos": 2484,
     "verificados_100": 100,
-    "trampas_detectadas_100": 100
+    "trampa_apagar_juzgados_detectadas_100": 100,
+    "trampa_resorteo_detectadas_100": 100
   },
   "simulador_ruido": {
     "nombre": "Simulador con ruido",
     "job_id": "72f82d48-0606-491a-9a51-bee251f5933e",
     "brutos": 40000,
-    "limpios": 9914,
-    "perdidos_pct": 75.215,
+    "limpios": 10114,
+    "perdidos_pct": 74.715,
     "unos_brutos_pct": 49.915,
-    "unos_limpios_pct": 49.495662699213234,
-    "p_freq": 0.31522057293988703,
-    "p_blq": 0.6699909574815834,
-    "n_bloques": 77,
-    "p_run": 0.9120920073554524,
+    "unos_por_qubit_pct": {
+      "q7": 49.96,
+      "q6": 50.2,
+      "q5": 49.8,
+      "q4": 49.84,
+      "q3": 49.4,
+      "q2": 50.84,
+      "q1": 49.5,
+      "q0": 49.78
+    },
+    "unos_limpios_pct": 49.03104607474788,
+    "p_freq": 0.05130466603935298,
+    "p_blq": 0.47784890034310373,
+    "n_bloques": 79,
+    "p_run": 0.35906380459874243,
     "prereq_rachas": true,
     "crudo": {
       "unos": 0.49915,
@@ -51,30 +72,41 @@
       "p_run": 0.11423824820206531
     },
     "conteo": {
-      "J1": 85,
-      "J2": 101,
-      "J3": 106,
-      "J4": 108,
-      "J5": 100
+      "J1": 108,
+      "J2": 96,
+      "J3": 97,
+      "J4": 106,
+      "J5": 93
     },
-    "chi2": 3.26,
-    "p_chi2": 0.5152947799537717,
-    "bits_limpios_consumidos": 2451,
+    "chi2": 1.74,
+    "p_chi2": 0.7834393970930849,
+    "bits_limpios_consumidos": 2376,
     "verificados_100": 100,
-    "trampas_detectadas_100": 100
+    "trampa_apagar_juzgados_detectadas_100": 100,
+    "trampa_resorteo_detectadas_100": 100
   },
   "prng_python": {
     "nombre": "PRNG Python",
     "job_id": "-",
     "brutos": 40000,
-    "limpios": 10094,
-    "perdidos_pct": 74.76499999999999,
+    "limpios": 9936,
+    "perdidos_pct": 75.16000000000001,
     "unos_brutos_pct": 49.35,
-    "unos_limpios_pct": 49.6136318605112,
-    "p_freq": 0.43753666532477975,
-    "p_blq": 0.017021378487643516,
-    "n_bloques": 78,
-    "p_run": 0.2886374489911656,
+    "unos_por_qubit_pct": {
+      "q7": 48.32,
+      "q6": 49.34,
+      "q5": 48.68,
+      "q4": 48.78,
+      "q3": 50.02,
+      "q2": 50.46,
+      "q1": 49.6,
+      "q0": 49.6
+    },
+    "unos_limpios_pct": 49.61755233494364,
+    "p_freq": 0.44579521131076516,
+    "p_blq": 0.16674498389613077,
+    "n_bloques": 77,
+    "p_run": 0.683903775384799,
     "prereq_rachas": true,
     "crudo": {
       "unos": 0.4935,
@@ -83,17 +115,18 @@
       "p_run": 0.7085061091863306
     },
     "conteo": {
-      "J1": 94,
-      "J2": 109,
-      "J3": 100,
-      "J4": 99,
-      "J5": 98
+      "J1": 110,
+      "J2": 75,
+      "J3": 97,
+      "J4": 115,
+      "J5": 103
     },
-    "chi2": 1.22,
-    "p_chi2": 0.8747948992099447,
-    "bits_limpios_consumidos": 2334,
+    "chi2": 9.68,
+    "p_chi2": 0.04617719566130569,
+    "bits_limpios_consumidos": 2424,
     "verificados_100": 100,
-    "trampas_detectadas_100": 100
+    "trampa_apagar_juzgados_detectadas_100": 100,
+    "trampa_resorteo_detectadas_100": 100
   },
   "trampa_ejemplo": {
     "datos_sellados": "EXP-0001|civil|J1,J2,J3,J4,J5|2026-11-02 08:15",
