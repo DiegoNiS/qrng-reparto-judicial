@@ -4,3 +4,5 @@ qiskit-ibm-runtime>=0.40
 scipy
 matplotlib
 pylatexenc
+streamlit>=1.50
+pandas

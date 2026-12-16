@@ -46,12 +46,65 @@ Las tres fuentes cumplen los criterios CA1–CA5 (p ≥ 0.01). Se verificaron 10
 
 En las 10 repeticiones por fuente (`resultados/repeticiones.json`), cada criterio se cumple en 9 o 10 de 10 secuencias. Con un nivel de significancia de 0.01, NIST SP 800-22 considera aceptable una proporción mínima de 0.99 − 3·√(0.99·0.01/10) ≈ 0.896, así que 9 de 10 está dentro de lo esperado para una fuente aleatoria.
 
+## Sistema e interfaz (demo en vivo)
+
+Además del experimento, el proyecto incluye el **sistema** propuesto y una **interfaz** para demostrarlo.
+
+| Archivo | Qué es |
+| --- | --- |
+| `sistema.py` | Módulo de sorteo: sello previo, bits cuánticos, von Neumann, muestreo por rechazo, registro encadenado, control de juzgados y de prevención, respaldo CSPRNG y verificación |
+| `cuantico_worker.py` | Ejecuta el circuito (simulador o IBM Quantum en vivo) en un proceso aparte, para que la interfaz web no se caiga |
+| `app.py` | Interfaz en Streamlit con 5 pestañas: problema, parte cuántica, sorteo, juzgados y prevención, registro y verificación |
+| `test_sistema.py` | 9 pruebas automáticas del sistema |
+
+### Requisitos que cubre el sistema
+
+| Requisito | Cómo se cumple |
+| --- | --- |
+| RF1 sorteo al azar | Muestreo por rechazo entre los juzgados activos |
+| RF2 sellar antes de los bits | El sello se guarda en el registro **antes** de pedir los bits |
+| RF3 bits cuánticos | IBM Quantum en vivo, bits reales de ibm_kingston ya obtenidos o simulador; von Neumann por qubit |
+| RF5 registro | Cada sorteo guarda sello, fuente, Job ID, bits brutos, bits usados y juzgado |
+| RF6 cambios de juzgados | Cada activación o desactivación queda con usuario, hora y motivo; alerta si se repite el patrón apagar–sortear–encender en menos de 10 minutos |
+| RF7 prevención | Exige justificación y un expediente vinculado que exista y esté en el mismo juzgado; si no, se rechaza y se registra como intento |
+| RF8 respaldo | Si IBM no responde, usa un CSPRNG (`secrets`) y lo anota |
+| RNF1 verificación | 8 comprobaciones que cualquier tercero puede repetir |
+| RNF3 registro íntegro | Registro encadenado por hashes y hash de cierre publicable; no se puede volver a sortear un expediente |
+
+### Cómo ejecutarla (Mac)
+
+```bash
+cd ~/qrng-reparto-judicial
+source .venv/bin/activate
+pip install -r requirements.txt     # solo la primera vez (agrega streamlit)
+python3 test_sistema.py             # opcional: 9 pruebas
+streamlit run app.py
+```
+
+Se abre en el navegador (`http://localhost:8501`). En la barra lateral se elige la fuente de bits:
+
+- **IBM Quantum en vivo:** usa la cuenta guardada en esta Mac. Puede haber cola; si pasa el tiempo máximo, usa el respaldo.
+- **Bits reales de IBM ya obtenidos:** bits de ibm_kingston (Job `dch8rs2sm80s73dtdbv0`). Respaldo recomendado para la exposición.
+- **Simulador cuántico de Qiskit.**
+
+El estado de la demo se guarda en `estado/` (no se sube a Git). El botón **Reiniciar demo** lo archiva y empieza de cero.
+
+### Limitaciones del sistema
+
+- Los bits "ya obtenidos" son reales, pero se generaron antes del sello. Sirven como respaldo de la demo; en un sistema real los bits se piden después de sellar, como hace el modo en vivo.
+- El registro encadenado detecta cambios y borrados intermedios. Para detectar que se borraron entradas del final, el hash de cierre debe publicarse fuera del sistema.
+- El control de usuarios es simulado: no impide que alguien use el usuario de otra persona, como en la Inv. Def. 8927-2022-Lima; solo deja constancia de quién figura en cada acción.
+
 ## Estructura
 
 ```
 qrng_demo.py            generación, von Neumann, pruebas NIST, reparto, registro, trampa
 correr_hardware_ibm.py  ejecución en hardware real de IBM Quantum
 figuras.py              figuras del artículo
+sistema.py              sistema de sorteo (requisitos RF1-RF8, RNF1, RNF3)
+cuantico_worker.py      ejecución del circuito en un proceso aparte
+app.py                  interfaz Streamlit
+test_sistema.py         pruebas del sistema
 bits/                   bits brutos y limpios por fuente (CSV) + metadatos (JSON)
 resultados/             registros de auditoría (CSV), resumen.json, repeticiones.json
 figuras/                Fig. 3–5
