@@ -83,7 +83,7 @@ def _worker(args, al_evento=None, limite_s=300):
                 al_evento(ev)
             if time.time() - t0 > limite_s:
                 break
-        raise FuenteNoDisponible("el proceso cuantico termino sin devolver bits")
+        raise FuenteNoDisponible("el proceso cuántico terminó sin devolver bits")
     finally:
         if proc.poll() is None:
             proc.kill()
@@ -205,9 +205,9 @@ class ModuloSorteo:
         if juzgado not in JUZGADOS:
             raise ValueError("juzgado desconocido")
         if (juzgado in self.activos()) == activo:
-            raise ValueError("el juzgado ya esta en ese estado")
+            raise ValueError("el juzgado ya está en ese estado")
         if not motivo or len(motivo.strip()) < 5:
-            raise ValueError("indica el motivo del cambio")
+            raise ValueError("indica el motivo del cambio (mínimo 5 caracteres)")
         t = self.reloj()
         e = self.reg.agregar("cambio_juzgado", {"juzgado": juzgado, "activo": activo,
                                                 "usuario": usuario, "motivo": motivo.strip()}, t)
@@ -234,7 +234,7 @@ class ModuloSorteo:
             self.reg.agregar("alerta", {
                 "regla": "apagar-sortear-encender",
                 "detalle": (f"{juzgado} estuvo desactivado {int((t - t_apag).total_seconds())} s y en ese lapso "
-                            f"se sortearon {len(sorteos)} expediente(s): "
+                            f"se sorteó: "
                             + ", ".join(f"{x['expediente']}->{x['juzgado']}" for x in sorteos)),
                 "usuario_apago": apagado["usuario"], "usuario_encendio": e_reactivar["usuario"],
                 "entradas": [apagado["n"]] + [x["n"] for x in sorteos] + [e_reactivar["n"]]}, t)
@@ -306,14 +306,14 @@ class ModuloSorteo:
         if self.asignacion(expediente):
             motivo = f"{expediente} ya tiene juzgado asignado"
         elif not justificacion or len(justificacion.strip()) < 20:
-            motivo = "la justificacion es obligatoria (minimo 20 caracteres)"
+            motivo = "la justificación es obligatoria (mínimo 20 caracteres)"
         else:
             base = self.asignacion(vinc) if vinc else None
             if not base:
-                motivo = f"el expediente vinculado {vinc or '(vacio)'} no existe en el registro (prevencion falsa)"
+                motivo = f"el expediente vinculado {vinc or '(vacío)'} no existe en el registro (prevención falsa)"
             elif base["juzgado"] != juzgado:
-                motivo = (f"el expediente vinculado {vinc} esta en {base['juzgado']}, no en {juzgado} "
-                          "(prevencion falsa)")
+                motivo = (f"el expediente vinculado {vinc} está en {base['juzgado']}, no en {juzgado} "
+                          "(prevención falsa)")
         if motivo:
             self.reg.agregar("intento_rechazado", {"accion": "prevencion", "expediente": expediente,
                                                    "juzgado_pedido": juzgado, "expediente_vinculado": vinc,
@@ -333,11 +333,11 @@ class ModuloSorteo:
             return [("Existe el sorteo", False, f"no hay sorteo en la entrada {n_sorteo}")]
         out = []
         ok_cad, rota = self.reg.verificar_cadena(ent)
-        out.append(("Registro integro (cadena de hashes)", ok_cad,
+        out.append(("Registro íntegro (cadena de hashes)", ok_cad,
                     "sin alteraciones" if ok_cad else f"la cadena se rompe en la entrada {rota}"))
         sello = por_n.get(s["sello_n"])
         ok = bool(sello) and sello["tipo"] == "sello" and sello["n"] < s["n"] and sello["expediente"] == s["expediente"]
-        out.append(("El sello se guardo antes de pedir los bits", ok,
+        out.append(("El sello se guardó antes de pedir los bits", ok,
                     f"sello en la entrada {s['sello_n']}, sorteo en la {s['n']}"))
         if not ok:
             return out
@@ -349,8 +349,8 @@ class ModuloSorteo:
         out.append(("La lista sellada es la de juzgados activos en ese momento", ok,
                     ", ".join(sello["lista_sellada"])))
         completa = sello["lista_sellada"] == list(JUZGADOS)
-        out.append(("Participaron todos los juzgados del padron", completa,
-                    "si" if completa else f"faltaron {', '.join(j for j in JUZGADOS if j not in sello['lista_sellada'])}"))
+        out.append(("Participaron todos los juzgados del padrón", completa,
+                    "sí" if completa else f"faltaron {', '.join(j for j in JUZGADOS if j not in sello['lista_sellada'])}"))
         brutos = [int(b) for b in s["bits_brutos"]]
         limpios = von_neumann(brutos)
         trios = s["bits_usados"].split("-")
@@ -358,8 +358,8 @@ class ModuloSorteo:
         out.append(("Los bits usados salen de los bits brutos (von Neumann)", ok, s["bits_usados"]))
         n_j = len(sello["lista_sellada"])
         ok = all(int(t, 2) >= n_j for t in trios[:-1]) and int(trios[-1], 2) < n_j
-        out.append(("Los descartes son legitimos (muestreo por rechazo)", ok,
-                    f"{len(trios) - 1} trio(s) descartado(s)"))
+        out.append(("Los descartes son legítimos (muestreo por rechazo)", ok,
+                    f"{len(trios) - 1} trío(s) descartado(s)"))
         ok = sello["lista_sellada"][int(trios[-1], 2)] == s["juzgado"] if int(trios[-1], 2) < n_j else False
         out.append(("Los bits eligen el juzgado registrado", ok, f"{trios[-1]} = {int(trios[-1], 2)} -> {s['juzgado']}"))
         return out

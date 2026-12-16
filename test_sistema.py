@@ -24,7 +24,7 @@ def nuevo():
     return ModuloSorteo(os.path.join(d, "registro.jsonl"), reloj=r), r
 
 
-def todo_ok(checks, ignorar=("Participaron todos los juzgados del padron",)):
+def todo_ok(checks, ignorar=("Participaron todos los juzgados del padrón",)):
     return all(ok for nombre, ok, _ in checks if nombre not in ignorar)
 
 
@@ -67,7 +67,7 @@ def test_trampa_la_victoria_genera_alerta():
     reglas = [a["regla"] for a in m.alertas()]
     assert "lista-reducida" in reglas and reglas.count("apagar-sortear-encender") == 4
     chk = dict((n, ok) for n, ok, _ in m.verificar_sorteo(e["n"]))
-    assert chk["Participaron todos los juzgados del padron"] is False
+    assert chk["Participaron todos los juzgados del padrón"] is False
 
 
 def test_apagado_legitimo_largo_no_es_patron():

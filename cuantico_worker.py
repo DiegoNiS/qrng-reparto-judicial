@@ -56,14 +56,14 @@ def ibm(shots, timeout_s):
             emitir(evento="bits", bits=bits, meta=meta)
             return
         if estado in ("ERROR", "CANCELLED"):
-            emitir(evento="error", mensaje=f"IBM devolvio estado {estado}")
+            emitir(evento="error", mensaje=f"IBM devolvió estado {estado}")
             return
         if time.time() - t0 > timeout_s:
             try:
                 job.cancel()
             except Exception:
                 pass
-            emitir(evento="error", mensaje=f"IBM no respondio en {timeout_s} s (cola de espera); job {job.job_id()} cancelado")
+            emitir(evento="error", mensaje=f"IBM no respondió en {timeout_s} s (cola de espera); job {job.job_id()} cancelado")
             return
         time.sleep(2)
 

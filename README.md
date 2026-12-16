@@ -54,7 +54,7 @@ Además del experimento, el proyecto incluye el **sistema** propuesto y una **in
 | --- | --- |
 | `sistema.py` | Módulo de sorteo: sello previo, bits cuánticos, von Neumann, muestreo por rechazo, registro encadenado, control de juzgados y de prevención, respaldo CSPRNG y verificación |
 | `cuantico_worker.py` | Ejecuta el circuito (simulador o IBM Quantum en vivo) en un proceso aparte, para que la interfaz web no se caiga |
-| `app.py` | Interfaz en Streamlit con 5 pestañas: problema, parte cuántica, sorteo, juzgados y prevención, registro y verificación |
+| `app.py` + `web/` | Interfaz web de pantalla completa con 5 vistas: Sorteo, Cuántico, Juzgados, Registro y El caso. Sin dependencias extra |
 | `test_sistema.py` | 9 pruebas automáticas del sistema |
 
 ### Requisitos que cubre el sistema
@@ -76,18 +76,26 @@ Además del experimento, el proyecto incluye el **sistema** propuesto y una **in
 ```bash
 cd ~/qrng-reparto-judicial
 source .venv/bin/activate
-pip install -r requirements.txt     # solo la primera vez (agrega streamlit)
-python3 test_sistema.py             # opcional: 9 pruebas
-streamlit run app.py
+python3 test_sistema.py   # opcional: 9 pruebas
+python3 app.py            # abre http://localhost:8501 en el navegador
 ```
 
-Se abre en el navegador (`http://localhost:8501`). En la barra lateral se elige la fuente de bits:
+Para detenerla: `Ctrl + C` en la Terminal. En la barra superior se elige la fuente de bits:
 
-- **IBM Quantum en vivo:** usa la cuenta guardada en esta Mac. Puede haber cola; si pasa el tiempo máximo, usa el respaldo.
-- **Bits reales de IBM ya obtenidos:** bits de ibm_kingston (Job `dch8rs2sm80s73dtdbv0`). Respaldo recomendado para la exposición.
-- **Simulador cuántico de Qiskit.**
+- **IBM Quantum en vivo:** usa la cuenta guardada en esta Mac. Puede haber cola; si pasa la espera máxima, usa el respaldo.
+- **Bits IBM obtenidos:** bits reales de ibm_kingston (Job `dch8rs2sm80s73dtdbv0`). Respaldo recomendado para la exposición.
+- **Simulador Qiskit.**
 
-El estado de la demo se guarda en `estado/` (no se sube a Git). El botón **Reiniciar demo** lo archiva y empieza de cero.
+| Vista | Qué muestra |
+| --- | --- |
+| Sorteo | Pasos del sorteo en vivo, juzgado asignado, bits medidos, tríos elegidos y conteo por juzgado |
+| Cuántico | Circuito, medición de 8 shots, von Neumann par por par y sesgo real por qubit de ibm_kingston |
+| Juzgados | Activar o desactivar juzgados, simular la trampa del caso La Victoria y registrar prevenciones |
+| Registro | Registro encadenado, verificación de cualquier sorteo (con simulación de alteración) y alertas |
+| El caso | Las tres investigaciones disciplinarias y lo que aporta el sistema |
+
+La pantalla está pensada para laptop o proyector (desde 1280 × 720) sin scroll. En pantallas angostas las columnas se apilan.
+El estado de la demo se guarda en `estado/` (no se sube a Git). **Reiniciar demo** lo archiva y empieza de cero.
 
 ### Limitaciones del sistema
 
@@ -103,7 +111,7 @@ correr_hardware_ibm.py  ejecución en hardware real de IBM Quantum
 figuras.py              figuras del artículo
 sistema.py              sistema de sorteo (requisitos RF1-RF8, RNF1, RNF3)
 cuantico_worker.py      ejecución del circuito en un proceso aparte
-app.py                  interfaz Streamlit
+app.py, web/            interfaz web
 test_sistema.py         pruebas del sistema
 bits/                   bits brutos y limpios por fuente (CSV) + metadatos (JSON)
 resultados/             registros de auditoría (CSV), resumen.json, repeticiones.json

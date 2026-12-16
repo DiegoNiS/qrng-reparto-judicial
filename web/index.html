@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteo cuántico verificable</title>
+<link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca">
+    <span class="logo">⚛</span>
+    <div><b>Sorteo cuántico</b><small>Reparto verificable de expedientes</small></div>
+  </div>
+  <nav class="menu" id="menu">
+    <button data-vista="sorteo" class="activo">Sorteo</button>
+    <button data-vista="cuantico">Cuántico</button>
+    <button data-vista="juzgados">Juzgados</button>
+    <button data-vista="registro">Registro</button>
+    <button data-vista="caso">El caso</button>
+  </nav>
+  <div class="controles">
+    <label class="ctl"><span>Fuente</span>
+      <select id="fuente">
+        <option value="ibm_vivo">IBM Quantum en vivo</option>
+        <option value="ibm_guardados">Bits IBM obtenidos</option>
+        <option value="simulador">Simulador Qiskit</option>
+      </select></label>
+    <label class="ctl"><span>Espera IBM</span>
+      <select id="espera"><option value="60">60 s</option><option value="120" selected>120 s</option>
+        <option value="300">5 min</option><option value="600">10 min</option></select></label>
+    <label class="ctl"><span>Operador</span><select id="usuario"></select></label>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= SORTEO ======================= -->
+  <section class="vista activa" id="v-sorteo">
+    <div class="tarjeta">
+      <h3><i>1</i>Nuevo sorteo</h3>
+      <div class="campo"><label>Expediente</label><input id="s-exp"></div>
+      <div class="campo"><label>Materia</label>
+        <div class="segmentos" id="s-materia">
+          <button class="sel" data-v="civil">Civil</button><button data-v="laboral">Laboral</button><button data-v="familia">Familia</button>
+        </div></div>
+      <button class="principal" id="b-sortear">⚛ Sortear</button>
+      <ol class="pasos" id="pasos">
+        <li data-p="1"><b>Sellar lista</b><span>hash SHA-256</span></li>
+        <li data-p="2"><b>Bits cuánticos</b><span>H + medición</span></li>
+        <li data-p="3"><b>Limpiar</b><span>von Neumann</span></li>
+        <li data-p="4"><b>Elegir juzgado</b><span>muestreo por rechazo</span></li>
+        <li data-p="5"><b>Registrar</b><span>registro encadenado</span></li>
+      </ol>
+    </div>
+
+    <div class="tarjeta resultado" id="resultado">
+      <h3><i>2</i>Resultado</h3>
+      <div class="vacio" id="r-vacio"><div class="atomo">⚛</div><p>Presiona <b>Sortear</b></p></div>
+      <div class="r-cuerpo oculto" id="r-cuerpo">
+        <div class="ganador">
+          <div class="r-exp" id="r-exp"></div>
+          <div class="flecha">→</div>
+          <div class="r-jz"><div class="sello-jz" id="r-jz"></div><div class="r-nom" id="r-nom"></div></div>
+        </div>
+        <div class="ruleta" id="r-lista"></div>
+        <div class="chips" id="r-chips"></div>
+        <div class="aviso oculto" id="r-aviso"></div>
+        <div class="r-grid">
+          <div><h4>Bits medidos <small id="r-nbits"></small></h4><div class="bits" id="r-bits"></div></div>
+          <div><h4>Elección</h4><div class="trios" id="r-trios"></div>
+            <h4>Sello</h4><code class="hash" id="r-hash"></code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="columna">
+      <div class="tarjeta crece">
+        <h3><i>3</i>Juzgados</h3>
+        <div class="jz-lista" id="jz-lista"></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Últimos sorteos</h3>
+        <div class="ultimos" id="ultimos"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= CUANTICO ======================= -->
+  <section class="vista" id="v-cuantico">
+    <div class="tarjeta">
+      <h3>El circuito</h3>
+      <div class="circ"><img src="/circuito.png" alt="Circuito de 8 qubits con Hadamard y medición"></div>
+      <div class="ideas">
+        <div><b>|0⟩ → H</b><span>superposición 50 / 50</span></div>
+        <div><b>Medir</b><span>0 o 1 al azar</span></div>
+        <div><b>1 shot</b><span>= 8 bits</span></div>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h3>Medición y limpieza
+        <span class="acciones"><button class="chico" data-medir="simulador">Simulador</button>
+        <button class="chico" data-medir="ibm_guardados">ibm_kingston</button></span></h3>
+      <div class="m-vacio" id="m-vacio">Elige una fuente para medir 8 shots</div>
+      <div class="oculto" id="m-cuerpo">
+        <small class="origen" id="m-origen"></small>
+        <div class="matriz" id="m-matriz"></div>
+        <h4>von Neumann · mismo qubit, shots seguidos</h4>
+        <div class="pares" id="m-pares"></div>
+        <div class="leyenda"><span class="k sale">01→0 · 10→1</span><span class="k fuera">00 · 11 descartados</span></div>
+        <div class="limpios"><span>Bits limpios</span><code id="m-limpios"></code></div>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h3>Hardware real · ibm_kingston</h3>
+      <div class="sesgo" id="sesgo"></div>
+      <small class="nota" id="sesgo-nota"></small>
+      <h4>Pruebas NIST y reparto (p ≥ 0.01)</h4>
+      <table class="tabla" id="exp-tabla"></table>
+    </div>
+  </section>
+
+  <!-- ======================= JUZGADOS ======================= -->
+  <section class="vista" id="v-juzgados">
+    <div class="tarjeta">
+      <h3>Juzgados activos</h3>
+      <div class="campo"><label>Motivo del cambio</label><input id="j-motivo" placeholder="Ej.: vacaciones del juez"></div>
+      <div class="toggles" id="toggles"></div>
+      <small class="nota">Cada cambio queda con usuario y hora.</small>
+    </div>
+    <div class="tarjeta">
+      <h3>Trampa del caso La Victoria</h3>
+      <div class="linea" id="t-linea">
+        <div data-t="1"><i>1</i><b>Apagar J2–J5</b></div>
+        <div data-t="2"><i>2</i><b>Sortear</b></div>
+        <div data-t="3"><i>3</i><b>Encender</b></div>
+      </div>
+      <button class="peligro" id="b-trampa">Ejecutar la trampa</button>
+      <div class="t-res oculto" id="t-res">
+        <div class="t-cayo"><span id="t-exp"></span> → <b id="t-jz"></b></div>
+        <div class="detectado">🚨 Detectado</div>
+        <div class="alertas" id="t-alertas"></div>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h3>Prevención</h3>
+      <div class="dos">
+        <div class="campo"><label>Expediente nuevo</label><input id="p-exp"></div>
+        <div class="campo"><label>Juzgado</label><select id="p-jz"></select></div>
+      </div>
+      <div class="campo"><label>Expediente vinculado</label><input id="p-vin" placeholder="EXP-2026-0001"></div>
+      <div class="campo crece-txt"><label>Justificación</label><textarea id="p-jus" placeholder="Demanda conexa con el expediente vinculado, mismas partes"></textarea></div>
+      <button class="secundario" id="b-prev">Registrar prevención</button>
+      <div class="p-res oculto" id="p-res"></div>
+    </div>
+  </section>
+
+  <!-- ======================= REGISTRO ======================= -->
+  <section class="vista" id="v-registro">
+    <div class="tarjeta">
+      <h3>Registro encadenado
+        <span class="acciones"><button class="chico" id="pag-ant">‹</button><small id="pag"></small><button class="chico" id="pag-sig">›</button></span></h3>
+      <table class="tabla reg" id="reg-tabla"></table>
+    </div>
+    <div class="tarjeta">
+      <h3>Verificar un sorteo</h3>
+      <div class="dos">
+        <select id="v-sel"></select>
+        <label class="interruptor"><input type="checkbox" id="v-alt"><span></span>Simular alteración</label>
+      </div>
+      <div class="veredicto" id="v-veredicto"></div>
+      <ul class="checks" id="v-checks"></ul>
+    </div>
+    <div class="columna">
+      <div class="tarjeta">
+        <h3>Integridad</h3>
+        <div class="integridad" id="integridad"></div>
+        <button class="secundario" id="b-cierre">📌 Publicar hash de cierre</button>
+      </div>
+      <div class="tarjeta crece">
+        <h3>Alertas e intentos</h3>
+        <div class="eventos" id="eventos"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= CASO ======================= -->
+  <section class="vista" id="v-caso">
+    <div class="casos">
+      <div class="tarjeta caso"><small>Inv. Def. 7153-2014-LIMA</small><div class="cifra">75</div><b>manipulaciones</b>
+        <span>Apagaban 4 de 5 juzgados unos segundos · 83 expedientes · 2012–2014</span></div>
+      <div class="tarjeta caso"><small>Inv. Def. 2013-2019-Cañete</small><div class="cifra">1</div><b>prevención indebida</b>
+        <span>Saltaron el sorteo y reasignaron el caso · destitución 2024</span></div>
+      <div class="tarjeta caso"><small>Inv. Def. 8927-2022-Lima</small><div class="cifra">29</div><b>expedientes direccionados</b>
+        <span>Prevención falsa y usuario ajeno · destitución 2025</span></div>
+    </div>
+    <div class="tarjeta solucion">
+      <h3>Detectados años después. Este sistema lo hace en el momento:</h3>
+      <div class="pilares">
+        <div><span>🔒</span><b>Sella antes</b><small>lista + expediente</small></div>
+        <div><span>⚛</span><b>Bits cuánticos</b><small>IBM Quantum</small></div>
+        <div><span>⛓</span><b>Registro encadenado</b><small>nada se borra</small></div>
+        <div><span>🚨</span><b>Alertas</b><small>apagar–sortear–encender</small></div>
+        <div><span>✅</span><b>Verificable</b><small>por cualquier tercero</small></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="estado" id="estado">
+  <span id="e-cadena"></span><span id="e-entradas"></span><span id="e-alertas"></span><span id="e-intentos"></span>
+  <span id="e-cierre"></span>
+  <button class="chico" id="b-reiniciar">Reiniciar demo</button>
+</footer>
+<div class="toast oculto" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
