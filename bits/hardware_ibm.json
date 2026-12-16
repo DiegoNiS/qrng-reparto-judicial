@@ -1,0 +1,17 @@
+{
+  "fuente": "Hardware IBM (ibm_kingston)",
+  "job_id": "dch8rs2sm80s73dtdbv0",
+  "backend": "ibm_kingston",
+  "qubits": 8,
+  "shots": 5000,
+  "qubits_fisicos": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
+}

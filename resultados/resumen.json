@@ -85,6 +85,49 @@
     "trampa_apagar_juzgados_detectadas_100": 100,
     "trampa_resorteo_detectadas_100": 100
   },
+  "hardware_ibm": {
+    "nombre": "Hardware IBM",
+    "job_id": "dch8rs2sm80s73dtdbv0",
+    "brutos": 40000,
+    "limpios": 10000,
+    "perdidos_pct": 75.0,
+    "unos_brutos_pct": 49.685,
+    "unos_por_qubit_pct": {
+      "q7": 50.58,
+      "q6": 49.46,
+      "q5": 50.08,
+      "q4": 48.06,
+      "q3": 51.3,
+      "q2": 48.62,
+      "q1": 49.98,
+      "q0": 49.4
+    },
+    "unos_limpios_pct": 49.96,
+    "p_freq": 0.9362372559720252,
+    "p_blq": 0.10036899056084023,
+    "n_bloques": 78,
+    "p_run": 0.5754355401384768,
+    "prereq_rachas": true,
+    "crudo": {
+      "unos": 0.49685,
+      "p_freq": 0.2076693622426009,
+      "p_blq": 0.713252528095221,
+      "p_run": 0.6759803195179919
+    },
+    "conteo": {
+      "J1": 110,
+      "J2": 91,
+      "J3": 93,
+      "J4": 119,
+      "J5": 87
+    },
+    "chi2": 7.6,
+    "p_chi2": 0.10737970490959485,
+    "bits_limpios_consumidos": 2412,
+    "verificados_100": 100,
+    "trampa_apagar_juzgados_detectadas_100": 100,
+    "trampa_resorteo_detectadas_100": 100
+  },
   "prng_python": {
     "nombre": "PRNG Python",
     "job_id": "-",
@@ -111,7 +154,7 @@
     "crudo": {
       "unos": 0.4935,
       "p_freq": 0.009322376047437504,
-      "p_blq": 0.003495220151591229,
+      "p_blq": 0.003495220151591228,
       "p_run": 0.7085061091863306
     },
     "conteo": {
@@ -122,7 +165,7 @@
       "J5": 103
     },
     "chi2": 9.68,
-    "p_chi2": 0.04617719566130569,
+    "p_chi2": 0.0461771956613057,
     "bits_limpios_consumidos": 2424,
     "verificados_100": 100,
     "trampa_apagar_juzgados_detectadas_100": 100,
